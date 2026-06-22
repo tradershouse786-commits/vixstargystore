@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIX•STRATEGY — MT5 Tool Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#080b12;
+    --surface:#10151f;
+    --surface-2:#161c29;
+    --line:#1e2533;
+    --ink:#eef1f6;
+    --ink-muted:#7c879c;
+    --gold:#f5b942;
+    --gold-dim:#a47f2c;
+
+    --c-ea:#ffb86b;
+    --c-signals:#6fffb0;
+    --c-volume:#5ec8ff;
+    --c-smc:#c9a0ff;
+    --c-trend:#ff8fa3;
+    --c-spike:#ff5d6c;
+    --c-analysis:#9fa8ff;
+    --c-liquidity:#52e0c4;
+    --c-utility:#9aa6bf;
+    --c-bundle:#f5b942;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  body{
+    background:var(--void);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{color:inherit;text-decoration:none;}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:40;
+    background:rgba(8,11,18,0.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .header-inner{
+    max-width:1280px;margin:0 auto;
+    display:flex;align-items:center;gap:24px;
+    padding:16px 28px;
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;font-size:18px;letter-spacing:.02em;
+    white-space:nowrap;
+  }
+  .brand .dot{color:var(--gold);}
+  .brand small{
+    display:block;font-family:'JetBrains Mono',monospace;
+    font-weight:400;font-size:10px;color:var(--ink-muted);
+    letter-spacing:.12em;margin-top:2px;
+  }
+  .search-wrap{flex:1;max-width:420px;position:relative;}
+  .search-wrap input{
+    width:100%;background:var(--surface);border:1px solid var(--line);
+    color:var(--ink);font-family:'Inter',sans-serif;font-size:14px;
+    padding:10px 14px 10px 36px;border-radius:8px;outline:none;
+    transition:border-color .15s;
+  }
+  .search-wrap input:focus{border-color:var(--gold-dim);}
+  .search-wrap::before{
+    content:'';position:absolute;left:12px;top:50%;
+    width:14px;height:14px;margin-top:-7px;
+    border:1.5px solid var(--ink-muted);border-radius:50%;
+    box-shadow:5px 5px 0 -3px var(--ink-muted);
+  }
+  .count-pill{
+    font-family:'JetBrains Mono',monospace;font-size:12px;
+    color:var(--ink-muted);white-space:nowrap;
+  }
+  .count-pill b{color:var(--gold);}
+
+  /* ---------- hero ---------- */
+  .hero{
+    max-width:1280px;margin:0 auto;padding:64px 28px 36px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:12px;
+    letter-spacing:.18em;color:var(--gold);text-transform:uppercase;
+    display:flex;align-items:center;gap:8px;margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:'';width:6px;height:6px;border-radius:50%;
+    background:var(--gold);box-shadow:0 0 8px var(--gold);
+  }
+  .hero h1{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:clamp(32px,5vw,56px);line-height:1.05;
+    max-width:780px;letter-spacing:-.01em;
+  }
+  .hero h1 span{color:var(--gold);}
+  .hero p{
+    margin-top:18px;color:var(--ink-muted);font-size:16px;
+    max-width:560px;line-height:1.6;
+  }
+
+  /* ---------- ticker (signature element) ---------- */
+  .ticker-wrap{
+    margin-top:40px;border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    background:var(--surface);overflow:hidden;position:relative;
+  }
+  .ticker-wrap::before, .ticker-wrap::after{
+    content:'';position:absolute;top:0;bottom:0;width:60px;z-index:2;
+  }
+  .ticker-wrap::before{left:0;background:linear-gradient(90deg,var(--surface),transparent);}
+  .ticker-wrap::after{right:0;background:linear-gradient(270deg,var(--surface),transparent);}
+  .ticker-track{
+    display:flex;white-space:nowrap;width:max-content;
+    animation:scroll-left 90s linear infinite;
+    padding:11px 0;
+  }
+  .ticker-track span{
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;
+    color:var(--ink-muted);padding:0 22px;display:flex;align-items:center;gap:10px;
+    border-right:1px solid var(--line);
+  }
+  .ticker-track span .dot{width:5px;height:5px;border-radius:50%;display:inline-block;}
+  .ticker-track span b{color:var(--ink);font-weight:500;}
+  @keyframes scroll-left{
+    from{transform:translateX(0);}
+    to{transform:translateX(-50%);}
+  }
+
+  /* ---------- filters ---------- */
+  .filters{
+    max-width:1280px;margin:0 auto;padding:28px 28px 0;
+    display:flex;flex-wrap:wrap;gap:8px;
+  }
+  .filter-chip{
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;
+    letter-spacing:.04em;padding:7px 14px;border-radius:99px;
+    border:1px solid var(--line);background:var(--surface);
+    color:var(--ink-muted);cursor:pointer;
+    transition:all .15s;
+  }
+  .filter-chip:hover{border-color:var(--gold-dim);color:var(--ink);}
+  .filter-chip.active{
+    background:var(--gold);border-color:var(--gold);color:#1a1306;font-weight:600;
+  }
+
+  /* ---------- grid ---------- */
+  .grid{
+    max-width:1280px;margin:0 auto;padding:24px 28px 100px;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
+    gap:16px;
+  }
+  .card{
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;
+    transition:border-color .15s, transform .15s;
+  }
+  .card:hover{border-color:var(--gold-dim);transform:translateY(-2px);}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .monogram{
+    width:38px;height:38px;border-radius:9px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;
+    color:var(--void);
+  }
+  .cat-badge{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.06em;
+    text-transform:uppercase;padding:4px 9px;border-radius:99px;
+    background:var(--surface-2);color:var(--ink-muted);
+    display:flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+  .cat-badge .dot{width:6px;height:6px;border-radius:50%;}
+  .card h3{
+    font-family:'Space Grotesk',sans-serif;font-size:16.5px;font-weight:600;
+    line-height:1.3;
+  }
+  .card .desc{font-size:13px;color:var(--ink-muted);line-height:1.5;}
+  .card-bottom{margin-top:auto;display:flex;flex-direction:column;gap:10px;}
+  .price-tag{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--surface-2);border:1px dashed var(--line);
+    border-radius:8px;padding:9px 12px;
+  }
+  .price-tag .label{font-size:11px;color:var(--ink-muted);}
+  .price-tag .value{
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--gold);font-weight:600;
+  }
+  .buy-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--gold);color:#1a1306;font-weight:600;font-size:13.5px;
+    padding:11px;border-radius:8px;border:none;cursor:pointer;
+    font-family:'Inter',sans-serif;transition:filter .15s, transform .15s;
+  }
+  .buy-btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
+  .buy-btn svg{width:14px;height:14px;}
+
+  .empty-state{
+    text-align:center;padding:80px 20px;color:var(--ink-muted);
+    font-family:'JetBrains Mono',monospace;font-size:13px;
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    border-top:1px solid var(--line);padding:32px 28px 120px;
+    max-width:1280px;margin:0 auto;
+    display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;
+    color:var(--ink-muted);font-size:13px;
+  }
+  footer .dev{font-family:'JetBrains Mono',monospace;font-size:12px;}
+  footer .dev b{color:var(--ink);}
+
+  /* ---------- floating contact buttons ---------- */
+  .float-stack{
+    position:fixed;right:22px;bottom:22px;z-index:60;
+    display:flex;flex-direction:column;gap:14px;align-items:center;
+  }
+  .float-btn{
+    width:54px;height:54px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;position:relative;
+  }
+  .float-btn svg{width:26px;height:26px;}
+  .float-btn .tip{
+    position:absolute;right:64px;top:50%;transform:translateY(-50%);
+    background:var(--surface-2);border:1px solid var(--line);
+    color:var(--ink);font-size:12px;padding:6px 10px;border-radius:6px;
+    white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;
+    font-family:'Inter',sans-serif;
+  }
+  .float-btn:hover .tip{opacity:1;}
+
+  .wa{background:#21c35a;color:#06250f;}
+  .tg{background:#2ea6e0;color:#06202f;}
+
+  @keyframes blink-glow-wa{
+    0%,100%{box-shadow:0 0 0 0 rgba(33,195,90,.55);}
+    50%{box-shadow:0 0 0 12px rgba(33,195,90,0);}
+  }
+  @keyframes blink-glow-tg{
+    0%,100%{box-shadow:0 0 0 0 rgba(46,166,224,.55);}
+    50%{box-shadow:0 0 0 12px rgba(46,166,224,0);}
+  }
+  .wa{animation:blink-glow-wa 1.8s ease-out infinite;}
+  .tg{animation:blink-glow-tg 1.8s ease-out infinite .4s;}
+
+  @media (max-width:640px){
+    .header-inner{flex-wrap:wrap;}
+    .search-wrap{order:3;max-width:100%;}
+    .count-pill{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <span><span class="dot">VIX</span>•STRATEGY
+        <small>MT5 TOOL DESK</small>
+      </span>
+    </div>
+    <div class="search-wrap">
+      <input id="searchInput" type="text" placeholder="Search tools…" autocomplete="off">
+    </div>
+    <div class="count-pill"><b id="visibleCount">0</b>&nbsp;/ <span id="totalCount">0</span> tools</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">MQL5 Marketplace Catalog</div>
+  <h1>One desk. Every <span>MT5</span> edge<br>we've shipped.</h1>
+  <p>Indicators, EAs and dashboards for smart money structure, volume profile, liquidity mapping and spike defense — all built for MetaTrader 5. Pick a tool, tap buy, land straight on its MQL5 product page.</p>
+</section>
+
+<div class="ticker-wrap">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
+<div class="filters" id="filters"></div>
+
+<div class="grid" id="grid"></div>
+
+<footer>
+  <div>VIX•STRATEGY — independent MT5 tool catalog. All products are sold and fulfilled on MQL5.com; buy buttons link out to the official listing.</div>
+  <div class="dev">Built by <b>Israr Hussain Shah</b></div>
+</footer>
+
+<div class="float-stack">
+  <a class="float-btn tg" href="https://t.me/vixstratgy" target="_blank" rel="noopener">
+    <span class="tip">Telegram @vixstratgy</span>
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4.5L2.7 11.9c-1.2.5-1.2 1.2-.2 1.5l4.8 1.5 1.8 5.7c.2.6.4.9.9.9.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.4-1.8-1.2-1.4zM8.6 14.2l9.4-6c.5-.3.9-.1.5.2l-8 7.4-.3 3.2-1.6-4.8z"/></svg>
+  </a>
+  <a class="float-btn wa" href="https://wa.me/923445261287" target="_blank" rel="noopener">
+    <span class="tip">WhatsApp +92 344 5261287</span>
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.9.5 3.7 1.5 5.2L2 22l4.9-1.3c1.5.8 3.2 1.3 5.1 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18.2c-1.7 0-3.3-.5-4.6-1.3l-.3-.2-3 .8.8-2.9-.2-.3C3.9 14.9 3.5 13.5 3.5 12 3.5 7.3 7.3 3.5 12 3.5S20.5 7.3 20.5 12 16.7 20.2 12 20.2zm5-7.4c-.3-.1-1.6-.8-1.9-.9-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.4-.5-2.6-1.6-1-.9-1.6-2-1.8-2.3-.2-.3 0-.5.1-.6.1-.1.3-.4.5-.5.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.6-1.5-.8-2-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.1 0 1.2.9 2.4 1 2.6.1.2 1.8 2.8 4.4 3.8 2.1.8 2.5.6 3 .5.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1-.1-.1-.2-.2-.4-.3z"/></svg>
+  </a>
+</div>
+
+<script>
+const CATS = {
+  ea:        {label:'Expert Advisor', color:'var(--c-ea)',        desc:'Automated execution tool for MT5.'},
+  signals:   {label:'Signal Tool',    color:'var(--c-signals)',   desc:'Buy / sell signal indicator for MT5 charts.'},
+  volume:    {label:'Volume Profile', color:'var(--c-volume)',    desc:'Volume-based profile indicator for MT5.'},
+  smc:       {label:'Smart Money',    color:'var(--c-smc)',       desc:'Smart Money Concepts structure indicator.'},
+  trend:     {label:'Trend',          color:'var(--c-trend)',     desc:'Trend strength and direction tool.'},
+  spike:     {label:'Spike Defense',  color:'var(--c-spike)',     desc:'Spike & synthetic-index protection tool.'},
+  analysis:  {label:'Analysis',       color:'var(--c-analysis)',  desc:'Multi-factor market analysis dashboard.'},
+  liquidity: {label:'Liquidity',      color:'var(--c-liquidity)', desc:'Liquidity zone & heatmap indicator.'},
+  utility:   {label:'Utility',        color:'var(--c-utility)',   desc:'Trade management / workflow utility.'},
+  bundle:    {label:'Bundle Pack',    color:'var(--c-bundle)',    desc:'Multi-tool bundle pack.'}
+};
+
+const PRODUCTS = [
+  ["Apex Grid Protocol","https://www.mql5.com/en/market/product/174468","ea"],
+  ["Easy Buy Sell Pro","https://www.mql5.com/en/market/product/167562","signals"],
+  ["Volume Flow Profile","https://www.mql5.com/en/market/product/169636","volume"],
+  ["Easy SMC Trading","https://www.mql5.com/en/market/product/167702","smc"],
+  ["SMC Trading Tool","https://www.mql5.com/en/market/product/170865","smc"],
+  ["Swing Supply Demand","https://www.mql5.com/en/market/product/158281","smc"],
+  ["Trend Duration Forecast","https://www.mql5.com/en/market/product/156030","trend"],
+  ["Buy Sell Range","https://www.mql5.com/en/market/product/155191","signals"],
+  ["Strong Bull Spike Killer","https://www.mql5.com/en/market/product/155161","spike"],
+  ["Binary Rise Fall","https://www.mql5.com/en/market/product/154754","signals"],
+  ["Crash Spike Mitigation Zone Pro","https://www.mql5.com/en/market/product/143493","spike"],
+  ["Auto Analysis","https://www.mql5.com/en/market/product/152102","analysis"],
+  ["Spike Box Mitigation","https://www.mql5.com/en/market/product/143498","spike"],
+  ["PainX GainX","https://www.mql5.com/en/market/product/167375","signals"],
+  ["Liquidity HeatMap Profile","https://www.mql5.com/en/market/product/156036","liquidity"],
+  ["Smart Trend Pro","https://www.mql5.com/en/market/product/151438","trend"],
+  ["Auto Fibonacci Analyzer","https://www.mql5.com/en/market/product/154689","analysis"],
+  ["Boom Crash Spike Hunter","https://www.mql5.com/en/market/product/165552","spike"],
+  ["Gold Max Pro","https://www.mql5.com/en/market/product/165234","ea"],
+  ["Big Bull Scalper","https://www.mql5.com/en/market/product/154055","ea"],
+  ["Market Volume Profile","https://www.mql5.com/en/market/product/166401","volume"],
+  ["Trading Journal Pro","https://www.mql5.com/en/market/product/157201","utility"],
+  ["Super Trend Live","https://www.mql5.com/en/market/product/156079","trend"],
+  ["Boom 1K Spike Killer","https://www.mql5.com/en/market/product/161936","spike"],
+  ["God of Spikes Boom 300","https://www.mql5.com/en/market/product/159869","spike"],
+  ["Liquidity Heatmap Basic","https://www.mql5.com/en/market/product/156115","liquidity"],
+  ["Deriv Boom Crash Spike Killer","https://www.mql5.com/en/market/product/143029","spike"],
+  ["Trade Manager","https://www.mql5.com/en/market/product/155444","utility"],
+  ["Analysis Professor","https://www.mql5.com/en/market/product/151980","analysis"],
+  ["Market Profile With Dashboard","https://www.mql5.com/en/market/product/155075","volume"],
+  ["Spike Blast Pro","https://www.mql5.com/en/market/product/150833","spike"],
+  ["Fundamentals Guru","https://www.mql5.com/en/market/product/164547","analysis"],
+  ["Market Watch Timeframe","https://www.mql5.com/en/market/product/156838","utility"],
+  ["Ultimate Trading Psychology","https://www.mql5.com/en/market/product/154898","utility"],
+  ["Liquidity Strength Pro","https://www.mql5.com/en/market/product/157292","liquidity"],
+  ["Universal Copy Trades","https://www.mql5.com/en/market/product/167572","utility"],
+  ["Master Volume Profile","https://www.mql5.com/en/market/product/169637","volume"],
+  ["Trade Like Pro","https://www.mql5.com/en/market/product/147893","analysis"],
+  ["Risk Control Tool","https://www.mql5.com/en/market/product/147903","utility"],
+  ["Volatility Fusion Analyst","https://www.mql5.com/en/market/product/149108","analysis"],
+  ["Deriv Intelligence Analyzer","https://www.mql5.com/en/market/product/153746","analysis"],
+  ["Color Schemes","https://www.mql5.com/en/market/product/154098","utility"],
+  ["Traders Master Pack","https://www.mql5.com/en/market/product/155754","bundle"],
+  ["Order Blocks Trading","https://www.mql5.com/en/market/product/155804","smc"],
+  ["FVG with Volume","https://www.mql5.com/en/market/product/156014","smc"],
+  ["Breakout Boxes with Volume Pressure","https://www.mql5.com/en/market/product/156027","volume"],
+  ["Volume Profile Advance","https://www.mql5.com/en/market/product/156086","volume"],
+  ["Liquidity Zones Pro","https://www.mql5.com/en/market/product/156109","liquidity"],
+  ["Swing Structure Pro","https://www.mql5.com/en/market/product/156633","smc"],
+  ["Perfect Entry Planner","https://www.mql5.com/en/market/product/156778","signals"],
+  ["ICT Kill Zones","https://www.mql5.com/en/market/product/156783","smc"],
+  ["True Liquidity Levels","https://www.mql5.com/en/market/product/156786","liquidity"],
+  ["Swing Points Liquidity","https://www.mql5.com/en/market/product/157411","liquidity"],
+  ["Auto RRR Tool","https://www.mql5.com/en/market/product/157470","utility"],
+  ["Market Watch Sentiment","https://www.mql5.com/en/market/product/157592","analysis"],
+  ["All Trend Power","https://www.mql5.com/en/market/product/157687","trend"],
+  ["Orderblock Footprint","https://www.mql5.com/en/market/product/158293","smc"],
+  ["Trading Signal Fixed","https://www.mql5.com/en/market/product/158300","signals"],
+  ["Fibonacci Based FVG","https://www.mql5.com/en/market/product/158310","smc"],
+  ["HTF Live","https://www.mql5.com/en/market/product/158328","trend"],
+  ["Market Sessions with Volume Profile","https://www.mql5.com/en/market/product/159516","volume"],
+  ["Traders Choice","https://www.mql5.com/en/market/product/166812","bundle"],
+  ["Welltrade Spikes Killer","https://www.mql5.com/en/market/product/167380","spike"],
+  ["Universal Trade Copier","https://www.mql5.com/en/market/product/167570","utility"],
+  ["Institutional Analysis PRO","https://www.mql5.com/en/market/product/169943","analysis"]
+];
+
+const grid = document.getElementById('grid');
+const filtersEl = document.getElementById('filters');
+const tickerTrack = document.getElementById('tickerTrack');
+const searchInput = document.getElementById('searchInput');
+const visibleCountEl = document.getElementById('visibleCount');
+const totalCountEl = document.getElementById('totalCount');
+
+let activeCat = 'all';
+
+function monogramLetter(name){ return name.trim()[0].toUpperCase(); }
+
+function buildTicker(){
+  const items = PRODUCTS.map(([name,,cat]) =>
+    `<span><span class="dot" style="background:${CATS[cat].color}"></span><b>${name}</b> ${CATS[cat].label}</span>`
+  ).join('');
+  tickerTrack.innerHTML = items + items; // duplicate for seamless loop
+}
+
+function buildFilters(){
+  const cats = ['all', ...Object.keys(CATS)];
+  filtersEl.innerHTML = cats.map(c => {
+    const label = c === 'all' ? 'All Tools' : CATS[c].label;
+    return `<button class="filter-chip${c==='all'?' active':''}" data-cat="${c}">${label}</button>`;
+  }).join('');
+  filtersEl.querySelectorAll('.filter-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.cat;
+      filtersEl.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    });
+  });
+}
+
+function render(){
+  const q = searchInput.value.trim().toLowerCase();
+  const filtered = PRODUCTS.filter(([name,,cat]) => {
+    const matchesCat = activeCat === 'all' || cat === activeCat;
+    const matchesQ = name.toLowerCase().includes(q);
+    return matchesCat && matchesQ;
+  });
+
+  totalCountEl.textContent = PRODUCTS.length;
+  visibleCountEl.textContent = filtered.length;
+
+  if(filtered.length === 0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">No tools match “${q}”.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(([name, url, cat]) => {
+    const meta = CATS[cat];
+    return `
+      <div class="card">
+        <div class="card-top">
+          <div class="monogram" style="background:${meta.color}">${monogramLetter(name)}</div>
+          <div class="cat-badge"><span class="dot" style="background:${meta.color}"></span>${meta.label}</div>
+        </div>
+        <h3>${name}</h3>
+        <div class="desc">${meta.desc}</div>
+        <div class="card-bottom">
+          <div class="price-tag">
+            <span class="label">Marketplace price</span>
+            <span class="value">View on MQL5 →</span>
+          </div>
+          <a class="buy-btn" href="${url}" target="_blank" rel="noopener">
+            Buy Now
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+searchInput.addEventListener('input', render);
+
+buildTicker();
+buildFilters();
+render();
+</script>
+
+</body>
+</html>
